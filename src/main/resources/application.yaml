@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: markdown-notes-app
+
+#configuración de la base de datos en memoria H2
+  datasource:
+    url: jdbc:postgresql://localhost:5432/markdown_notes
+    username: postgres
+    password: uppervane
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: false
+
+  server:
+    port: 8080
+
+  logging:
+    level:
+      root: INFO
+      com.notes: DEBUG
+
+  security:
+    enabled: false
