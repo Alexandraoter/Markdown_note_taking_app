@@ -70,7 +70,7 @@ public class NoteController {
     @PutMapping("/{id}")
     @Operation(summary = "Actualizar nota", description = "Actualiza una nota por su ID")
     public NoteDTO updateNote(@PathVariable UUID id, @RequestBody NoteRequestDTO request) {
-        var note = noteService.updateNote(id, request.title(), request.content());
+        var note = noteService.updateNote(id, request.title());
         return convertToDTO(note);
     }
 

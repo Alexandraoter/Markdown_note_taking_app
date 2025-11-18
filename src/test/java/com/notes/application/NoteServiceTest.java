@@ -61,7 +61,8 @@ public class NoteServiceTest {
         when(repository.findById(testId)).thenReturn(Optional.of(testNote));
         when(repository.save(any(Note.class))).thenReturn(testNote);
 
-        noteService.updateNote(testId, "Updated Title", "Update Content");
+        // call the existing updateNote(UUID, String) method to update content
+        noteService.updateNote(testId, "Update Content");
 
         assertEquals("Update Content", testNote.getContent());
         verify(repository, times(1)).save(any(Note.class));

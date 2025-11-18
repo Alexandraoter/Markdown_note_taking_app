@@ -1,45 +1,77 @@
 package com.notes.application.service;
 
 import com.notes.domain.model.Note;
+import com.notes.domain.observer.NoteObserver;
 import com.notes.infrastructure.repository.NoteRepository;
-import com.notes.exceptions.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class NoteService {
+    
     private final NoteRepository repository;
-
+    private final List<NoteObserver> observers;
+    
     public NoteService(NoteRepository repository) {
         this.repository = repository;
+        this.observers = new ArrayList<>();
     }
-
+    
+    // ← AGREGAR OBSERVADORES
+    public void attachObserver(NoteObserver observer) {
+        observers.add(observer);
+    }
+    
+    public void detachObserver(NoteObserver observer) {
+        observers.remove(observer);
+    }
+    
+    private void notifyObserversCreated(Note note) {
+        observers.forEach(o -> o.onNoteCreated(note));
+    }
+    
+    private void notifyObserversUpdated(Note note) {
+        observers.forEach(o -> o.onNoteUpdated(note));
+    }
+    
+    private void notifyObserversDeleted(Note note) {
+        observers.forEach(o -> o.onNoteDeleted(note));
+    }
+    
+    // ← USAR OBSERVADORES EN OPERACIONES
     public Note createNote(String title, String content) {
         Note note = new Note(title, content);
-        return repository.save(note);
+        Note saved = repository.save(note);
+        notifyObserversCreated(saved);  
+        return saved;
     }
-
+    
     public Optional<Note> getNoteById(UUID id) {
         return repository.findById(id);
     }
-
+    
     public List<Note> getAllNotes() {
         return repository.findAll();
     }
-
-    public Note updateNote(UUID id, String title, String content) {
+    
+    public Note updateNote(UUID id, String content) {
         Optional<Note> noteOpt = repository.findById(id);
         if (noteOpt.isPresent()) {
             Note note = noteOpt.get();
             note.setContent(content);
-            return repository.save(note);
+            Note updated = repository.save(note);
+            notifyObserversUpdated(updated);  
+            return updated;
         }
-        throw new ResourceNotFoundException("Note not found");
+        throw new RuntimeException("Note not found");
     }
-
+    
     public void deleteNote(UUID id) {
-        repository.deleteById(id);
+        Optional<Note> noteOpt = repository.findById(id);
+        if (noteOpt.isPresent()) {
+            Note note = noteOpt.get();
+            repository.deleteById(id);
+            notifyObserversDeleted(note);  
+        }
     }
 }
