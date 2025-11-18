@@ -7,12 +7,14 @@ import com.notes.domain.observer.AuditObserver;
 import com.notes.domain.strategy.MarkdownRenderStrategy;
 import com.notes.domain.strategy.GrammarValidationStrategy;
 import com.notes.application.service.NoteService;
+import com.notes.infrastructure.repository.NoteRepository; 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class AppConfiguration {
     
+
     @Bean
     public RendererFactory rendererFactory() {
         return new RendererFactory();
@@ -23,16 +25,20 @@ public class AppConfiguration {
         return new ValidatorFactory();
     }
     
+
     @Bean
     public MarkdownRenderStrategy markdownRenderStrategy(RendererFactory factory) {
-        return factory.getDefaultRenderer();  // ← USA FACTORY
+
+        return factory.getDefaultRenderer();
     }
     
     @Bean
     public GrammarValidationStrategy grammarValidationStrategy(ValidatorFactory factory) {
-        return factory.getDefaultValidator();  // ← USA FACTORY
+ 
+        return factory.getDefaultValidator();
     }
     
+
     @Bean
     public NotificationObserver notificationObserver() {
         return new NotificationObserver();
@@ -41,5 +47,23 @@ public class AppConfiguration {
     @Bean
     public AuditObserver auditObserver() {
         return new AuditObserver();
+    }
+    
+
+
+    @Bean
+    public NoteService noteService(
+        NoteRepository repository, 
+        NotificationObserver notificationObserver, 
+        AuditObserver auditObserver 
+    ) {
+
+        NoteService service = new NoteService(repository);
+        
+        // CONEXIÓN DEL PATRÓN OBSERVER
+        service.attachObserver(notificationObserver);
+        service.attachObserver(auditObserver);
+        
+        return service;
     }
 }

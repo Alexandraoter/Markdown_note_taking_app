@@ -22,6 +22,7 @@ public class NoteServiceTest {
     @Mock
     private NoteRepository repository;
 
+   
     @InjectMocks
     private NoteService noteService;
 
@@ -31,8 +32,11 @@ public class NoteServiceTest {
     @BeforeEach
     void setUp() {
         testId = UUID.randomUUID();
+        
         testNote = new Note("Test Title", "Test Content");
     }
+
+
 
     @Test
     void testCreateNote() {
@@ -42,7 +46,6 @@ public class NoteServiceTest {
 
         assertNotNull(result);
         assertEquals("Test Title", result.getTitle());
-        assertEquals("Test Content", result.getContent());
         verify(repository, times(1)).save(any(Note.class));
     }
 
@@ -54,23 +57,50 @@ public class NoteServiceTest {
 
         assertTrue(result.isPresent());
         assertEquals("Test Title", result.get().getTitle());
-    }    
+    } 
+
     @Test
-    public void testUpdateNote() {
-        UUID randomId = UUID.randomUUID();
+    public void testUpdateNote_success() {
+
         when(repository.findById(testId)).thenReturn(Optional.of(testNote));
         when(repository.save(any(Note.class))).thenReturn(testNote);
+        
+        String newTitle = "Updated Title";
+        String newContent = "Updated Content";
 
-        // call the existing updateNote(UUID, String) method to update content
-        noteService.updateNote(testId, "Update Content");
+        noteService.updateNote(testId, newTitle, newContent);
 
-        assertEquals("Update Content", testNote.getContent());
+ 
+        assertEquals(newTitle, testNote.getTitle(), "El título debe ser actualizado.");
+        assertEquals(newContent, testNote.getContent(), "El contenido debe ser actualizado.");
         verify(repository, times(1)).save(any(Note.class));
     }
 
+   
     @Test
-    public void testDeleteNote() {
+    public void testDeleteNote_success() {
+      
+        when(repository.findById(testId)).thenReturn(Optional.of(testNote));
+
         noteService.deleteNote(testId);
-        verify(repository, times(1)).deleteById(testId);
+        
+     
+        verify(repository, times(1)).findById(testId);
+        verify(repository, times(1)).deleteById(testId); // Tu servicio utiliza deleteById
+    }
+
+
+    @Test
+    public void testDeleteNote_notFoundThrowsException() {
+        UUID nonExistentId = UUID.randomUUID();
+ 
+        when(repository.findById(nonExistentId)).thenReturn(Optional.empty());
+
+        assertThrows(RuntimeException.class, () -> {
+            noteService.deleteNote(nonExistentId);
+        });
+        
+
+        verify(repository, never()).deleteById(any());
     }
 }

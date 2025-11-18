@@ -3,10 +3,9 @@ package com.notes.application.service;
 import com.notes.domain.model.Note;
 import com.notes.domain.observer.NoteObserver;
 import com.notes.infrastructure.repository.NoteRepository;
-import org.springframework.stereotype.Service;
 import java.util.*;
 
-@Service
+// Spring debe inyectar esta clase, ya sea a través de @Service o un método @Bean en AppConfiguration
 public class NoteService {
     
     private final NoteRepository repository;
@@ -17,7 +16,7 @@ public class NoteService {
         this.observers = new ArrayList<>();
     }
     
-    // ← AGREGAR OBSERVADORES
+    // --- LÓGICA DE OBSERVADOR ---
     public void attachObserver(NoteObserver observer) {
         observers.add(observer);
     }
@@ -38,11 +37,11 @@ public class NoteService {
         observers.forEach(o -> o.onNoteDeleted(note));
     }
     
-    // ← USAR OBSERVADORES EN OPERACIONES
+    // --- MÉTODOS CRUD ---
     public Note createNote(String title, String content) {
         Note note = new Note(title, content);
         Note saved = repository.save(note);
-        notifyObserversCreated(saved);  
+        notifyObserversCreated(saved);
         return saved;
     }
     
@@ -54,24 +53,41 @@ public class NoteService {
         return repository.findAll();
     }
     
-    public Note updateNote(UUID id, String content) {
+    /**
+     * CORREGIDO: Acepta Título y Contenido para coincidir con NoteController.
+     */
+    public Note updateNote(UUID id, String title, String content) {
         Optional<Note> noteOpt = repository.findById(id);
         if (noteOpt.isPresent()) {
             Note note = noteOpt.get();
+            
+            // Se asegura de actualizar ambos campos
+            note.setTitle(title); 
             note.setContent(content);
+            
             Note updated = repository.save(note);
-            notifyObserversUpdated(updated);  
+            notifyObserversUpdated(updated);
             return updated;
         }
-        throw new RuntimeException("Note not found");
+        // La prueba unitaria de fallo espera esta excepción
+        throw new RuntimeException("Note not found"); 
     }
     
+    /**
+     * CORREGIDO: Llama a deleteById y lanza excepción si no se encuentra.
+     */
     public void deleteNote(UUID id) {
         Optional<Note> noteOpt = repository.findById(id);
         if (noteOpt.isPresent()) {
             Note note = noteOpt.get();
+            
+            // CORREGIDO: Usar deleteById para que coincida con el Mockito.verify en el test
             repository.deleteById(id);
-            notifyObserversDeleted(note);  
+            
+            notifyObserversDeleted(note);
+        } else {
+            // Se lanza excepción para que el test de fallo pase
+            throw new RuntimeException("Note not found"); 
         }
     }
 }

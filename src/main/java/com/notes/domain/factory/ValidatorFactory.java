@@ -2,9 +2,9 @@ package com.notes.domain.factory;
 
 import com.notes.domain.strategy.GrammarValidationStrategy;
 import com.notes.domain.strategy.LanguageToolValidationStrategy;
-import org.springframework.stereotype.Component;
 
-@Component
+
+
 public class ValidatorFactory {
     
     public GrammarValidationStrategy createValidator(String type) {

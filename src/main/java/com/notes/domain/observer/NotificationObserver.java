@@ -1,9 +1,9 @@
 package com.notes.domain.observer;
 
 import com.notes.domain.model.Note;
-import org.springframework.stereotype.Component;
 
-@Component
+
+
 public class NotificationObserver implements NoteObserver {
     
     @Override

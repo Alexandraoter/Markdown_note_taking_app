@@ -1,10 +1,9 @@
 package com.notes.domain.observer;
 
 import com.notes.domain.model.Note;
-import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
 
-@Component
+
 public class AuditObserver implements NoteObserver {
     
     @Override
